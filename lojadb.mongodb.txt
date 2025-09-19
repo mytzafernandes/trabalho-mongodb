@@ -1,0 +1,178 @@
+// Selecionar o banco de dados
+use('lojadb');
+
+// 🔄 LIMPAR duplicatas (remove os documentos sem endereço)
+db.getCollection('vendas').deleteMany({
+  endereco: { $exists: false }
+});
+
+// 📥 INSERIR clientes (se ainda não inseriu, descomente abaixo)
+/*
+db.getCollection('vendas').insertMany([
+  {
+    nome: "Larissa",
+    vip: false,
+    email: "lariisa@email.com",
+    telefone: ["9999-1111"]
+  },
+  {
+    nome: "Isabela",
+    vip: true,
+    email: "isabela@email.com",
+    telefone: ["9999-2222"]
+  },
+  {
+    nome: "Caroliny",
+    vip: true,
+    email: "caroliny@email.com",
+    telefone: ["9999-3333"]
+  }
+]);
+*/
+
+// 🏡 ATUALIZAR endereços
+db.getCollection('vendas').updateOne(
+  { nome: "Larissa" },
+  {
+    $set: {
+      endereco: {
+        rua: "Rua sirley pereira arantes",
+        numero: 1000,
+        complemento: "Apto 1 Bloco 1",
+        cidade: "Uberlândia",
+        estado: "MG"
+      }
+    }
+  }
+);
+
+db.getCollection('vendas').updateOne(
+  { nome: "Isabela" },
+  {
+    $set: {
+      endereco: {
+        rua: "Rua Jatai",
+        numero: 4000,
+        complemento: "",
+        cidade: "Campinas",
+        estado: "SP"
+      }
+    }
+  }
+);
+
+db.getCollection('vendas').updateOne(
+  { nome: "Caroliny" },
+  {
+    $set: {
+      endereco: {
+        rua: "Rua da laranjeira",
+        numero: 3000,
+        complemento: "",
+        cidade: "Londrina",
+        estado: "PR"
+      }
+    }
+  }
+);
+
+// 🛍️ ATUALIZAR compras
+db.getCollection('vendas').updateOne(
+  { nome: "Larissa" },
+  {
+    $set: {
+      compras: [
+        {
+          produto: "cilios postiços",
+          preco: 20.00,
+          quantidade: 1
+        }
+      ]
+    }
+  }
+);
+
+db.getCollection('vendas').updateOne(
+  { nome: "Isabela" },
+  {
+    $set: {
+      compras: [
+        {
+          produto: "paleta de sombras",
+          preco: 40.00,
+          quantidade: 1
+        },
+        {
+          produto: "lapis de olho",
+          preco: 10.00,
+          quantidade: 2
+        },
+        {
+          produto: "blush",
+          preco: 30.00,
+          quantidade: 2
+        }
+      ]
+    }
+  }
+);
+
+db.getCollection('vendas').updateOne(
+  { nome: "Caroliny" },
+  {
+    $set: {
+      compras: [
+        {
+          produto: "gloss",
+          preco: 20.00,
+          quantidade: 1
+        },
+        {
+          produto: "liptint",
+          preco: 25.00,
+          quantidade: 1
+        }
+      ]
+    }
+  }
+);
+
+// 📌 CONSULTAS (atividade da faculdade)
+
+// 1️⃣ Todos os documentos
+let todos = db.getCollection('vendas').find().toArray();
+print("🔍 Todos os clientes:");
+printjson(todos);
+
+// 2️⃣ Apenas cliente Maria/Caroliny (ajustado pra Caroliny aqui)
+let caroliny = db.getCollection('vendas').find({ nome: "Caroliny" }).toArray();
+print("🔍 Cliente Caroliny:");
+printjson(caroliny);
+
+// 3️⃣ Apenas clientes VIP (somente nome)
+let vips = db.getCollection('vendas').find(
+    { vip: true },
+    { nome: 1, _id: 0 }
+  ).toArray();
+  
+  print("🔍 Clientes VIP (nomes):");
+  printjson(vips);
+  // Consulta 1 – Todos os documentos da collection "vendas"
+db.getCollection('vendas').find().toArray();
+
+// Consulta 2 – Buscar cliente Caroliny
+db.getCollection('vendas').find({ nome: "Caroliny" }).toArray();
+// Consulta 3 – Clientes VIPs (apenas nomes)
+db.getCollection('vendas').find(
+    { vip: true },
+    { nome: 1, _id: 0 }
+  ).toArray();
+  // Consulta 4 – Compras feitas por Isabela
+db.getCollection('vendas').find(
+    { nome: "Isabela" },
+    { compras: 1, _id: 0 }
+  ).toArray();
+  db.vendas.aggregate([
+    { $unwind: "$compras" },
+    { $project: { _id: 0, "compras.produto": 1 } }
+  ])
